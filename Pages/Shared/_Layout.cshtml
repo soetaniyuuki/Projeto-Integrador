@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] | Presença no tatame</title>
+    <link rel="stylesheet" href="~/site.css" />
+</head>
+<body>
+    <a class="pular" href="#conteudo">Ir para o conteúdo</a>
+    <header class="barra">
+        <nav class="barra-conteudo" aria-label="Menu principal">
+            <a asp-page="/Index" class="marca">
+                <span class="marca-imagem"><img src="~/logo-presenca.png" alt="" /></span>
+                <span>Presença no tatame</span>
+            </a>
+            <div class="navegacao">
+                <a asp-page="/Turmas" aria-current="@(ViewContext.RouteData.Values["page"]?.ToString() == "/Turmas" ? "page" : null)">Turmas</a>
+                <a asp-page="/Alunos" aria-current="@(ViewContext.RouteData.Values["page"]?.ToString() == "/Alunos" ? "page" : null)">Alunos</a>
+                <a asp-page="/Chamadas" aria-current="@(ViewContext.RouteData.Values["page"]?.ToString() == "/Chamadas" ? "page" : null)">Chamadas</a>
+            </div>
+        </nav>
+    </header>
+    <main class="pagina" id="conteudo">
+        @if (TempData["Mensagem"] is string mensagem)
+        {
+            <p class="mensagem" role="status">@mensagem</p>
+        }
+        @RenderBody()
+    </main>
+</body>
+</html>

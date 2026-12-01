@@ -1,0 +1,52 @@
+@page
+@model AlunosModel
+@{
+    ViewData["Title"] = "Alunos";
+}
+<div class="cabecalho-pagina"><h1>Alunos</h1></div>
+@if (Model.Turmas.Count == 0)
+{
+    <p><a asp-page="/Turmas">Cadastre uma turma</a> para incluir alunos.</p>
+}
+else
+{
+    <form method="post" class="formulario painel">
+        <div class="campo">
+            <label asp-for="Nome">Nome do aluno</label>
+            <input asp-for="Nome" required maxlength="100" />
+            <span asp-validation-for="Nome"></span>
+        </div>
+        <div class="campo">
+            <label asp-for="TurmaId"></label>
+            <select asp-for="TurmaId" asp-items="Model.Turmas" required>
+                <option value="">Selecione</option>
+            </select>
+            <span asp-validation-for="TurmaId"></span>
+        </div>
+        <button type="submit">Cadastrar aluno</button>
+    </form>
+}
+
+<section class="secao">
+    <h2>Alunos cadastrados</h2>
+    @if (Model.Alunos.Count == 0)
+    {
+        <p class="vazio">Nenhum aluno cadastrado.</p>
+    }
+    else
+    {
+        <div class="tabela-wrap painel">
+            <table>
+                <thead>
+                    <tr><th scope="col">Nome</th><th scope="col">Turma</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var aluno in Model.Alunos)
+                    {
+                        <tr><td>@aluno.Nome</td><td>@aluno.Turma.Nome</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

@@ -1,0 +1,102 @@
+@page
+@model ChamadasModel
+@{
+    ViewData["Title"] = "Chamadas";
+}
+<div class="cabecalho-pagina"><h1>Chamadas</h1></div>
+<div asp-validation-summary="ModelOnly" class="erro"></div>
+<span asp-validation-for="AlunosPresentes" class="erro"></span>
+
+@if (Model.Turmas.Count == 0)
+{
+    <p><a asp-page="/Turmas">Cadastre uma turma</a> para abrir uma chamada.</p>
+}
+else
+{
+    <form method="get" asp-page="/Chamadas" class="formulario filtro-chamada painel">
+        <div class="campo">
+            <label asp-for="TurmaId"></label>
+            <select asp-for="TurmaId" asp-items="Model.Turmas" required>
+                <option value="">Selecione</option>
+            </select>
+            <span asp-validation-for="TurmaId" class="erro"></span>
+        </div>
+        <div class="campo">
+            <label asp-for="Data"></label>
+            <input asp-for="Data" asp-format="{0:yyyy-MM-dd}" type="date" required />
+            <span asp-validation-for="Data" class="erro"></span>
+        </div>
+        <button type="submit">Abrir chamada</button>
+    </form>
+}
+
+@if (Model.ChamadaCarregada && Model.Data is { } data)
+{
+    <section class="secao">
+        @if (Model.Alunos.Count == 0)
+        {
+            <p>Esta turma ainda está sem alunos. <a asp-page="/Alunos">Cadastrar aluno</a></p>
+        }
+        else
+        {
+            <form method="post" asp-page="/Chamadas" class="registro painel">
+                <div class="cabecalho-pagina">
+                    <h2>@Model.NomeTurma</h2>
+                    <time datetime="@data.ToString("yyyy-MM-dd")">@data.ToString("dd/MM/yyyy")</time>
+                </div>
+                <input type="hidden" name="TurmaId" value="@Model.TurmaId" />
+                <input type="hidden" name="Data" value="@data.ToString("yyyy-MM-dd")" />
+                <fieldset class="presencas">
+                    <legend>Marque os alunos presentes</legend>
+                    @foreach (var aluno in Model.Alunos)
+                    {
+                        <label class="marcacao">
+                            <input type="checkbox" name="AlunosPresentes" value="@aluno.Id"
+                                   checked="@Model.AlunosPresentes.Contains(aluno.Id)" />
+                            @aluno.Nome
+                        </label>
+                    }
+                </fieldset>
+                <button type="submit">Salvar chamada</button>
+            </form>
+        }
+    </section>
+}
+
+<section class="secao">
+    <h2>Histórico</h2>
+    @if (Model.Historico.Count == 0)
+    {
+        <p class="vazio">Nenhuma chamada salva.</p>
+    }
+    else
+    {
+        <div class="tabela-wrap painel">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Data</th>
+                        <th scope="col">Turma</th>
+                        <th scope="col">Presentes</th>
+                        <th scope="col">Ação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var chamada in Model.Historico)
+                    {
+                        <tr>
+                            <td>@chamada.Data.ToString("dd/MM/yyyy")</td>
+                            <td>@chamada.Turma.Nome</td>
+                            <td>@chamada.Presencas.Count(presenca => presenca.Presente) / @chamada.Presencas.Count</td>
+                            <td>
+                                <a asp-page="/Chamadas"
+                                   asp-route-turmaId="@chamada.TurmaId"
+                                   asp-route-data="@chamada.Data.ToString("yyyy-MM-dd")">Reabrir</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
